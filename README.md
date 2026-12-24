@@ -33,6 +33,25 @@ The bridge's ports as they appear in Max on a Mac:
 |---|---|
 | <img src="images/midi-inputs.jpg" width="300" alt="Input list in Max: 8Port-SE Bridge In 1 to In 8, and Sync"> | <img src="images/midi-outputs.jpg" width="300" alt="Output list in Max: 8Port-SE Bridge Out 1 to Out 8, Control and Broadcast"> |
 
+## Control app
+
+[control/index.html](control/index.html) is a control panel for the 8Port/SE that runs in the browser. Download
+it, open it in Chrome or Edge, choose Connect, and allow MIDI with system exclusive messages. It needs no
+installation or internet connection. "Try the demo" works without any hardware.
+
+- **Routing:** a matrix of all inputs and outputs. Each link can be filtered by message type and MIDI channel, and
+  can shift channels. Ports can be given names.
+- **Programs:** load the 8 user and 8 factory programs, and store changes in a user program.
+- **SMPTE:** time code display, striping, sync mode, freewheel, output level, MTC destinations and user bits.
+- **Footswitch:** what it sends and where.
+- **Tools:** backup to a file, memory and ROM tests, a message log and a box for sending sysex.
+
+Changes work at once but are lost when another program is loaded, unless you store them. Footswitch actions
+are the exception: the unit saves those immediately.
+
+Connecting from Chrome on a Mac, reading, routing and the tests were checked on a real unit. Loading and storing programs, SMPTE striping and
+changing the footswitch have only been tested with the built-in simulator.
+
 ## What you need
 
 - A **5 V, 16 MHz** ATmega32U4 board: Arduino Leonardo, Arduino Micro, or the 5 V Pro Micro. Only the Leonardo
@@ -57,6 +76,7 @@ arduino-cli compile --upload -b arduino:avr:leonardo -p /dev/cu.usbmodemXXXX 8po
 | [diag.ino](8portse/diag.ino), [raw.ino](8portse/raw.ino), [wires.ino](8portse/wires.ino) | Self-test, signal capture, live wire check |
 | [mq8pse.c](8portse/mq8pse.c) | Portable C code for the 8Port/SE's printer-port protocol |
 | [bridge.c](8portse/bridge.c), [usbdesc.h](8portse/usbdesc.h) | MIDI conversion and USB descriptors |
+| [control/index.html](control/index.html) | Browser control app |
 | [test_bridge.c](8portse/test/test_bridge.c) | Tests that run on a computer, without hardware |
 | [PROTOCOL.md](8portse/PROTOCOL.md) | The printer-port protocol, worked out from the Windows driver |
 | [COMMANDS.md](8portse/COMMANDS.md) | The unit's sysex commands: routing, programs, diagnostics |

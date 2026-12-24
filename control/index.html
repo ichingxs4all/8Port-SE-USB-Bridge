@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8Port/SE Control</title>
+<style>
+:root{color-scheme:dark;--bg:#111213;--panel:#1b1c1e;--well:#0c0d0e;--line:#36383b;--text:#ecebe7;--dim:#a3a39e;--in:#ff5a52;--out:#3ddc7c;--on:#ffb733;--focus:#8ec5ff;
+ --wide:"Avenir Next Condensed","Arial Narrow","Roboto Condensed",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,"Segoe UI",Roboto,sans-serif}
+main,header .in{max-width:1120px;margin:0 auto;padding:0 20px}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+header .in{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding-top:12px;padding-bottom:12px}
+h1{font:italic 800 27px/1 var(--wide);margin:0;letter-spacing:.2px}
+h2{font:700 19px/1.2 var(--wide);margin:0 0 10px}
+h3{font-size:14px;margin:18px 0 7px;font-weight:600}
+p{margin:0 0 10px;max-width:66ch}.dim{color:var(--dim)}.small{font-size:13px}
+button,select,input{font:inherit;color:inherit;background:#28292c;border:1px solid #4a4c50;border-radius:5px;padding:6px 11px;min-height:34px}
+input[type=checkbox]{min-height:0;width:17px;height:17px;margin:0;accent-color:var(--on);flex:none}
+button{cursor:pointer}button:hover:not(:disabled){background:#35373a}button:disabled,select:disabled,input:disabled{opacity:.45;cursor:not-allowed}
+button.main{background:var(--on);border-color:var(--on);color:#1c1300;font-weight:600}button.main:hover:not(:disabled){background:#ffc95f}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.status{display:flex;align-items:center;gap:8px;margin-right:auto}.lamp{width:11px;height:11px;border-radius:50%;background:#4a4c50;flex:none}
+.lamp.ok{background:var(--out);box-shadow:0 0 7px var(--out)}.lamp.bad{background:var(--in)}.lamp.busy{background:var(--on)}
+.row{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}.row label,.check{display:inline-flex;align-items:center;gap:7px}
+.programs{display:grid;grid-template-columns:1fr 1fr;gap:10px 26px;padding:16px 0}
+.bank{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.bank button{padding:4px 2px;line-height:1.15;min-height:44px;font-family:var(--wide);font-size:15px}
+.bank small{display:block;font-size:12px;color:var(--dim)}.bank button[aria-pressed=true]{background:var(--in);border-color:var(--in);color:#1d0302;font-weight:700}.bank button[aria-pressed=true] small{color:#1d0302}
+.cap{font:600 14px var(--wide);color:var(--dim);margin-bottom:5px}
+.savebar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 0 14px;border-bottom:1px solid var(--line)}.savebar .msg{margin-right:auto}
+[role=tablist]{display:flex;flex-wrap:wrap;gap:2px;margin:14px 0 18px}[role=tab]{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 14px;color:var(--dim)}
+[role=tab][aria-selected=true]{color:var(--text);border-color:var(--on)}
+.route{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}.scroll{overflow-x:auto;padding:3px}
+table{border-collapse:separate;border-spacing:3px}th{font-weight:400;padding:0}
+.hd{width:100%;background:none;border:1px solid transparent;display:flex;align-items:center;gap:8px;text-align:left}.hd.sel{border-color:var(--focus)}
+th.r .hd{width:172px;padding:4px 8px;height:44px}th.c .hd{flex-direction:column-reverse;width:46px;height:128px;padding:6px 2px;justify-content:flex-start}
+.num{font:700 18px var(--wide)}th.r .num{color:var(--in);min-width:15px}th.c .num{color:var(--out)}
+.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}th.c .nm{writing-mode:vertical-rl;transform:rotate(180deg);max-height:88px}
+.act{width:7px;height:7px;border-radius:50%;background:#3a2021;margin-left:auto;flex:none}.act.hit{background:var(--in);box-shadow:0 0 6px var(--in)}
+.cell{width:46px;height:44px;padding:0;background:var(--well);border:1px solid var(--line);font:700 14px var(--wide);position:relative;color:#1c1300;display:block}
+.cell.self{border-style:dashed}.cell:hover:not(:disabled){border-color:var(--dim);background:#232427}
+.cell.on{background:var(--on);border-color:var(--on)}.cell.on:hover:not(:disabled){background:#ffc95f}
+.cell.part{background:repeating-linear-gradient(135deg,var(--on) 0 5px,#a06c0c 5px 10px)}.cell.part b{background:var(--on);padding:0 4px;border-radius:3px}
+.cell.sel{outline:2px solid var(--focus);outline-offset:1px}.cell.wait{opacity:.5}.none{width:46px;height:44px;display:grid;place-items:center;color:#55575a}
+.axis{font:600 14px var(--wide);text-align:left;vertical-align:bottom;padding:0 8px 6px}.axis i{font-style:normal;color:var(--in)}.axis u{text-decoration:none;color:var(--out)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:13px;color:var(--dim)}.legend span{display:flex;align-items:center;gap:6px}.legend .cell{width:22px;height:20px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}.box+.box{margin-top:16px}
+.types{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px;font-size:14px}.chs{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.chs button{padding:0;min-height:32px;font:600 15px var(--wide)}
+.chs button[aria-pressed=true]{background:var(--on);border-color:var(--on);color:#1c1300}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}.two>.box+.box{margin-top:0}
+.time{font:700 46px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--on);margin:4px 0 8px;font-variant-numeric:tabular-nums}
+.f{display:grid;grid-template-columns:135px minmax(0,1fr);gap:9px 12px;align-items:center;margin:0 0 14px}.f input:not([type=checkbox]),.f select{width:100%;min-width:0}.f .row input,.f .row select{width:auto}
+input.n{width:72px!important}input.tc{width:135px!important;font-family:ui-monospace,Menlo,monospace}
+pre{background:var(--well);border:1px solid var(--line);border-radius:6px;padding:10px;height:270px;overflow:auto;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:8px 0;white-space:pre-wrap}
+.note{border-left:3px solid var(--on);padding:8px 12px;background:var(--panel);margin:14px 0}.note.err{border-color:var(--in)}
+dialog{background:var(--panel);color:var(--text);border:1px solid #55575a;border-radius:9px;max-width:440px;padding:20px}dialog::backdrop{background:#000a}dialog .row{justify-content:flex-end;margin-top:16px}
+#start{padding:34px 0;max-width:680px}[hidden]{display:none!important}
+@media(max-width:960px){.route,.two,.programs{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){main,header .in{padding-left:12px;padding-right:12px}.bank{grid-template-columns:repeat(4,1fr)}th.r .hd{width:104px}.time{font-size:34px}.f{grid-template-columns:1fr;gap:4px}}
+@media(prefers-reduced-motion:no-preference){.act{transition:background .15s}}
+</style>
+</head>
+<body>
+<header><div class="in">
+ <h1>8Port/SE Control</h1>
+ <div class="status" role="status"><span class="lamp" id="lamp"></span><span id="stat">Not connected</span></div>
+ <button id="reload" disabled>Read again</button><button id="panic" disabled>All notes off</button>
+</div></header>
+<main>
+<section id="start">
+ <h2>Connect to your 8Port/SE</h2>
+ <p>This page talks to the 8Port/SE through the Arduino bridge. Your browser will ask for permission to use MIDI devices and system exclusive messages.</p>
+ <div class="row"><button class="main" id="connect">Connect</button><button id="demo">Try the demo</button></div>
+ <div id="pick" hidden><h3>Choose the ports</h3><p class="dim">The bridge wasn't recognised by name. Pick its Control output and its Sync input.</p>
+  <div class="f"><label for="pout">Control output</label><select id="pout"></select><label for="pin">Sync input</label><select id="pin"></select></div><button id="use">Use these ports</button></div>
+ <div class="note" id="startmsg" hidden></div>
+</section>
+<section id="app" hidden>
+ <div class="programs"><div><div class="cap">User programs</div><div class="bank" id="user"></div></div><div><div class="cap">Factory programs</div><div class="bank" id="factory"></div></div></div>
+ <div class="savebar"><span class="msg" id="dirty"></span><label class="check">Store in <select id="slot"></select></label><button id="store" class="main">Store</button><button id="revert">Undo changes</button></div>
+ <div class="note err" id="err" role="alert" hidden></div>
+ <div role="tablist" aria-label="Sections"></div>
+
+ <section id="t-routing" role="tabpanel"><div class="route"><div>
+  <div class="scroll"><table id="matrix"></table></div>
+  <div class="legend"><span><i class="cell on"></i>Everything passes</span><span><i class="cell part"></i>Filtered</span><span><b>+3</b>Channels shifted</span><span><i class="cell self"></i>Back to the same port: can cause a loop</span></div>
+  <p class="dim small" style="margin-top:12px">Click an empty square to connect. Click a connection to edit it, and once more to disconnect. Click a port's name to rename it or change its whole row or column.</p>
+ </div><aside class="box" id="insp"></aside></div></section>
+
+ <section id="t-smpte" role="tabpanel" hidden><div class="two"><div class="box">
+   <h2>Time code</h2><div class="time" id="mtc">--:--:--:--</div><p class="dim small" id="mtcinfo">Shows MIDI Time Code arriving from the 8Port/SE.</p>
+   <h3>Mode</h3><div class="row"><button id="msync">Sync to incoming SMPTE</button><button id="mstripe">Prepare to stripe</button></div>
+   <p class="dim small" id="modeinfo" style="margin-top:8px">Preparing to stripe ignores incoming SMPTE and plays a leader tone on SMPTE OUT.</p>
+   <h3>Generator</h3><div class="f"><label for="gfm">Format</label><select id="gfm" class="fm"></select><label for="gtc">Start time</label><input id="gtc" class="tc" value="01:00:00:00"></div>
+   <div class="row"><button id="gstart" class="main">Start time code</button><button id="gstop">Stop, play leader tone</button><button id="gforce">Jump to this time</button></div>
+   <h3>Non-standard frame rate</h3><div class="row"><input id="fps" class="n" value="30.00" aria-label="Frames per second"> frames per second <button id="fpsset">Apply</button></div>
+   <p class="dim small" style="margin-top:8px">Apply it after starting time code. It must be within 10% of the format's normal rate.</p>
+  </div><div class="box">
+   <h2>SMPTE settings of this program</h2><form id="sform"><div class="f">
+    <label for="sfm">Stripe format</label><select id="sfm" class="fm"></select><label for="stc">Stripe start time</label><input id="stc" class="tc">
+    <label for="sfw">Freewheel</label><div class="row"><input id="sfw" class="n" type="number" min="0" max="126"> frames <label class="check"><input type="checkbox" id="sinf">Forever</label></div>
+    <label for="slev">Output level</label><select id="slev"><option value="0">Low</option><option value="1">High</option></select>
+    <span>Send MTC to</span><div class="row" id="sdest"></div></div>
+    <button class="main">Apply settings</button><p class="dim small" style="margin-top:10px">Freewheel is how many bad frames are tolerated before MTC stops. The stripe format and time are used by the SMPTE button on the front panel.</p></form>
+   <h3>User bits</h3><div class="f"><label for="ub">Eight hex digits</label><input id="ub" maxlength="8" value="00000000"><span>Flags</span><div class="row"><label class="check"><input type="checkbox" id="f43">Flag 43</label><label class="check"><input type="checkbox" id="f59">Flag 59</label></div></div>
+   <div class="row"><button id="ubset">Send user bits</button><button id="ubget">Read from incoming SMPTE</button></div>
+  </div></div></section>
+
+ <section id="t-foot" role="tabpanel" hidden><div class="two"><form class="box" id="fform">
+   <h2>What the footswitch does</h2><div class="f"><label for="fa">Action</label><select id="fa"><option value="0">Nothing</option><option value="1">Trigger</option><option value="2">Footswitch events</option><option value="3">Next 8Port/SE program</option></select>
+   <label for="fh">Trigger hold-off</label><input id="fh" class="n" type="number" min="0" max="127"></div>
+   <div id="fdown"></div><div id="fup"></div>
+   <button class="main">Save to the 8Port/SE</button><p class="dim small" style="margin-top:10px">This is saved in the unit's memory straight away and applies to all programs. Music Quest's notes don't give a unit for the hold-off time.</p>
+  </form><form class="box" id="dform"><h2>Where footswitch events go</h2><div class="row" id="fdest" style="margin-bottom:14px"></div><button class="main">Apply destinations</button><p class="dim small" style="margin-top:10px">This belongs to the current program. Store the program to keep it.</p></form></div></section>
+
+ <section id="t-tools" role="tabpanel" hidden><div class="two"><div>
+   <div class="box"><h2>Backup</h2><p>Save the current routing, SMPTE settings, footswitch destinations and port names to a file. Loading a file changes the active program; store it to keep it.</p><div class="row"><button id="exp">Save backup file</button><button id="imp">Load backup file</button><input type="file" id="file" accept=".json,application/json" hidden></div></div>
+   <div class="box"><h2>Tests</h2><div class="row"><button data-test="14">Test memory</button><button data-test="15">ROM checksum</button><button data-test="16">ROM revision</button></div><p id="testout" role="status" style="margin:12px 0 0"></p></div>
+   <div class="box"><h2>Program number only</h2><p>Changes the number the unit shows as current, without loading that program. You rarely need this.</p><div class="row"><select id="numsel" aria-label="Program number"></select><button id="numset">Change number</button></div></div>
+  </div><div class="box"><h2>Messages</h2><pre id="log" tabindex="0" aria-label="Message log"></pre><form class="row" id="raw"><input id="rawin" placeholder="F0 00 00 37 02 66 F7" aria-label="Sysex to send, in hex" style="flex:1;min-width:180px"><button>Send sysex</button><button type="button" id="clr">Clear</button></form><p class="small dim" id="rawmsg" role="status" style="margin-top:8px"></p></div></div></section>
+</section>
+</main>
+<dialog id="dlg"><h2 id="dh"></h2><p id="dp"></p><form method="dialog" class="row"><button value="no">Cancel</button><button value="yes" class="main" id="dy"></button></form></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), HDR=[0xF0,0,0,0x37,2];
+const hex=a=>[...a].map(b=>b.toString(16).toUpperCase().padStart(2,'0')).join(' ');
+function h(tag,props={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(props)){if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k in e&&k!=='list')e[k]=v;else e.setAttribute(k,v);}e.append(...kids.filter(k=>k!=null));return e;}
+
+/* ---------- values ---------- */
+const TYPES=[['Notes',0,6],['Controllers',0,4],['Program change',0,3],['Pitch bend',0,1],['Channel pressure',0,2],['Poly pressure',0,5],['Sysex',0,0],['Clock, start, stop',1,4],['MIDI Time Code',1,6],['Song position etc.',1,5],['Sensing, reset',1,3]];
+const FULL=[0,0x7F,0x78,15,15,15,15], EMPTY=[0,0,0,0,0,0,0];           // aa m1 m2 c1 c2 c3 c4
+const FM=[[0,'24 fps',24],[2,'25 fps',25],[4,'29.97 drop frame',30],[6,'30 non-drop',30],[0x16,'29.97 non-drop',30]];
+const FACT=['All','UART','Tune','30','30 DF','29.97','25','24'];           // as printed on the front panel
+const isOn=r=>!!r&&(r[1]|r[2])!==0, same=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]), isFull=r=>same(r,FULL);
+const chOn=(r,c)=>r[6-(c>>2)]>>(c&3)&1;                                  // c 0-15; c4 (index 6) = channels 1-4
+const bcd=n=>Math.floor(n/10)<<4|n%10, unbcd=b=>(b>>4)*10+(b&15);
+const outBits=s=>{let d1=0,d2=0;for(let i=1;i<9;i++)if(s.has(i)){if(i>4)d1|=1<<(i-5);else d2|=1<<(i-1);}return[d1,d2];};
+const bitsOut=(d1,d2)=>{const s=new Set();for(let i=1;i<9;i++)if((i>4?d1>>(i-5):d2>>(i-1))&1)s.add(i);return s;};
+const progName=p=>p<8?`User ${p+1}`:`Factory ${p-7} (${FACT[p-8]})`;
+function parseTime(t,fm){const m=/^\s*(\d{1,2})[:.](\d{1,2})[:.](\d{1,2})[:.;](\d{1,2})\s*$/.exec(t);if(!m)throw Error('Write the time as hours:minutes:seconds:frames, like 01:00:00:00.');
+ const v=m.slice(1).map(Number),max=FM.find(f=>f[0]===fm)[2];if(v[0]>23||v[1]>59||v[2]>59||v[3]>=max)throw Error(`That time doesn't exist. Frames go up to ${max-1} in this format.`);
+ if(fm===4&&v[2]===0&&v[3]<2&&v[1]%10)throw Error('Drop frame skips frames 00 and 01 at the start of this minute. Use frame 02.');return v;}
+const showTime=v=>v.map(n=>String(n).padStart(2,'0')).join(':');
+
+/* ---------- commands ---------- */
+const cmd={ route:(s,d,r)=>[0x57,s,d,...r], getRoute:(s,d)=>[0x58,s,d], load:p=>[0x60,p], store:p=>[0x62,p], setNum:p=>[0x65,p], getNum:()=>[0x66],
+ mode:stripe=>[0x20,0,0x7E,stripe?2:1], start:(fm,t)=>[0x70,0,fm,...t.map(bcd)], jump:t=>[0x72,0,0,...t.map(bcd)], stop:()=>[0x76,0],
+ rate:fps=>{const v=Math.round(1e6/(fps*80)*32768);return[0x75,0,v>>21&127,v>>14&127,v>>7&127,v&127];},
+ userBits:(g,f59,f43)=>[0x77,0,...g,f59<<1|f43], getUserBits:()=>[0x01,0,0,0x26],
+ smpte:s=>[0x7C,0,s.fm,...s.t.map(bcd),s.fw,s.level<<1|s.mtc,...outBits(s.outs)], getSmpte:()=>[0x7D],
+ foot:f=>[0x50,f.action,f.hold,...[...f.down,...f.up].flatMap(b=>[b>>4,b&15])], getFoot:()=>[0x51], dest:d=>[0x53,d.pc,...outBits(d.outs)], getDest:()=>[0x54], test:n=>[n,0] };
+
+class Unit{ // one command at a time; each waits for its reply
+ constructor(send,log){this.sendRaw=send;this.log=log;this.q=Promise.resolve();this.wait=null;this.depth=0;}
+ receive(d){const own=HDR.every((b,i)=>d[i]===b)&&d.at(-1)===0xF7,body=own?d.slice(5,-1):null;
+  if(this.wait){const r=this.wait.match(body,d);if(r){const w=this.wait;this.wait=null;clearTimeout(w.tm);if(!w.quiet)this.log('in',d);w.ok(r===true?body:r);return true;}}
+  if(d[0]===0xF0)this.log('in',d);return false;}
+ ask(body,match,{timeout=1500,tries=1,quiet=false}={}){this.depth++;
+  const run=async()=>{for(let n=1;;n++){try{return await new Promise((ok,no)=>{
+    this.wait={match,ok,quiet,tm:setTimeout(()=>{this.wait=null;no(Error('The 8Port/SE didn\u2019t answer.'));},timeout)};
+    const m=[...HDR,...body,0xF7];if(!quiet)this.log('out',m);try{this.sendRaw(m);}catch(e){clearTimeout(this.wait.tm);this.wait=null;no(e);}});}catch(e){if(n>=tries)throw e;}}};
+  const p=this.q.then(run);this.q=p.catch(()=>{});return p.finally(()=>this.depth--);}
+ tell(body){const p=this.q.then(()=>{const m=[...HDR,...body,0xF7];this.log('out',m);this.sendRaw(m);});this.q=p.catch(()=>{});return p;}
+ ack(body,o){return this.ask(body,b=>b&&b[0]===0x64&&b[1]===body[0],o);}
+ async route(s,d){const b=await this.ask(cmd.getRoute(s,d),b=>b&&b[0]===0x59&&b[1]===s&&b[2]===d&&b.length===10,{tries:3});return b.slice(3);}
+ async setRoute(s,d,r){await this.ack(cmd.route(s,d,isOn(r)?r:EMPTY));return this.route(s,d);}
+ async num(quiet){return(await this.ask(cmd.getNum(),b=>b&&b[0]===0x67&&b.length===2,{tries:quiet?1:3,quiet}))[1]&15;}
+ async smpte(){const b=(await this.ask(cmd.getSmpte(),b=>b&&b[0]===0x7E&&b.length===11,{tries:3})).slice(2);return{fm:b[0],t:b.slice(1,5).map(unbcd),fw:b[5],level:b[6]>>1&1,mtc:b[6]&1,outs:bitsOut(b[7],b[8])};}
+ async foot(){const b=await this.ask(cmd.getFoot(),b=>b&&b[0]===0x52&&b.length===15,{tries:3}),v=[];for(let i=3;i<15;i+=2)v.push(b[i]<<4|b[i+1]);return{action:b[1],hold:b[2],down:v.slice(0,3),up:v.slice(3)};}
+ async dest(){const b=await this.ask(cmd.getDest(),b=>b&&b[0]===0x55&&b.length===4,{tries:3});return{pc:b[1]&1,outs:bitsOut(b[2],b[3])};}
+ test(n){return this.ask(cmd.test(n),b=>b&&b[0]===0x1F&&b[2]===n&&b.length===5,{timeout:4000}).then(b=>b.slice(3));}
+}
+
+/* ---------- simulated unit, for the demo ---------- */
+class Sim{
+ constructor(reply){this.reply=reply;this.sent=[];const rt=on=>{const o={};for(let s=0;s<9;s++)for(let d=0;d<9;d++)if(s||d)o[s+','+d]=[...(on(s,d)?FULL:EMPTY)];return o;};
+  const mk=on=>({r:rt(on),smpte:[0,4,1,0,0,0,10,1,0,0],dest:[1,0,0]});this.mem=[...Array(16)].map((_,i)=>mk(i===8?(s,d)=>s!==d:(s,d)=>!s!==!d));
+  this.mem[0].r['3,5']=[2,0x7E,0,0,0,0,3];this.mem[0].r['8,1']=[...FULL];this.num=0;this.cur=structuredClone(this.mem[0]);this.foot=[2,5,0xB,0,4,0,7,15,0xB,0,4,0,0,0];}
+ send(m){m=[...m];this.sent.push(m);const b=m.slice(5,-1),A=x=>this.say([0x64,x]);
+  switch(b[0]){case 0x57:{let r=b.slice(3);if(!(r[1]|r[2]))r=[...EMPTY];else{if(!(r[3]|r[4]|r[5]|r[6]))r[1]&=1;if(!(r[1]&0x7E))r.fill(0,3);if(!(r[1]|r[2]))r=[...EMPTY];}this.cur.r[b[1]+','+b[2]]=r;A(0x57);break;}
+   case 0x58:this.say([0x59,b[1],b[2],...this.cur.r[b[1]+','+b[2]]]);break;
+   case 0x60:this.num=b[1];if(b[1]<10)this.cur=structuredClone(this.mem[b[1]]);A(0x60);break; case 0x62:if(this.num<8){this.mem[b[1]]=structuredClone(this.cur);this.num=b[1];}A(0x62);break;
+   case 0x65:this.num=b[1];A(0x65);break; case 0x66:this.say([0x67,this.num]);break;
+   case 0x7C:this.cur.smpte=b.slice(1);A(0x7C);break; case 0x7D:this.say([0x7E,...this.cur.smpte]);break;
+   case 0x50:this.foot=b.slice(1);A(0x50);break; case 0x51:this.say([0x52,...this.foot]);break; case 0x53:this.cur.dest=b.slice(1);A(0x53);break; case 0x54:this.say([0x55,...this.cur.dest]);break;
+   case 0x14:this.say([0x1F,0,0x14,7,15]);break;case 0x15:this.say([0x1F,0,0x15,6,7]);break;case 0x16:this.say([0x1F,0,0x16,0,0]);break;
+   case 0x01:setTimeout(()=>this.reply([0xF0,0x7F,0x7F,1,2,1,2,3,4,5,6,7,8,2,0xF7]),2);}}
+ say(b){setTimeout(()=>this.reply([...HDR,...b,0xF7]),1);}
+}
+
+/* ---------- state ---------- */
+const S={unit:null,ports:null,access:null,demo:false,num:null,routes:{},last:{},sel:{},smpte:null,foot:null,dest:null,dirty:false,busy:false,lost:0,midi:[]};
+let names={};try{names=JSON.parse(localStorage.getItem('8portse-names'))||{};}catch{}
+const K=(s,d)=>s+','+d, side=(k,i)=>k==='s'?(i?`IN ${i}`:'Computer'):(i?`OUT ${i}`:'Computer'), nameOf=(k,i)=>names[k+i]||(i?'':'Computer'), title=(k,i)=>side(k,i)+(names[k+i]?` (${names[k+i]})`:'');
+const logs=[];let logT;
+function log(dir,m){logs.push(`${new Date().toTimeString().slice(0,8)} ${dir==='in'?'received':'sent    '} ${hex(m)}`);if(logs.length>400)logs.shift();clearTimeout(logT);logT=setTimeout(()=>{const p=$('log');p.textContent=logs.join('\n');p.scrollTop=p.scrollHeight;},60);}
+function setStatus(k,t){$('lamp').className='lamp '+k;$('stat').textContent=t;}
+function fail(e){$('err').hidden=!e;if(e)$('err').textContent=e.message||String(e);}
+const NOANS=' Check that it is switched on. If you just switched it off and on, press the reset button on the Arduino.';
+async function act(fn){ // run a user action, show problems in one place
+ fail(null);try{return await fn();}catch(e){if(/answer/.test(e.message))e=Error(e.message+NOANS);fail(e);}finally{draw();}}
+function ask(t,p,yes){$('dh').textContent=t;$('dp').textContent=p;$('dy').textContent=yes;const d=$('dlg');d.returnValue='no';d.showModal();return new Promise(r=>d.addEventListener('close',()=>r(d.returnValue==='yes'),{once:true}));}
+
+async function readAll(){const u=S.unit;S.busy=true;setStatus('busy','Reading the 8Port/SE\u2026');draw();
+ try{S.num=await u.num();const jobs=[];for(let s=0;s<9;s++)for(let d=0;d<9;d++)if(s||d)jobs.push(u.route(s,d).then(r=>{setR(s,d,r);}));
+  const all=await Promise.allSettled([...jobs,u.smpte().then(v=>S.smpte=v),u.foot().then(v=>S.foot=v),u.dest().then(v=>S.dest=v)]);const bad=all.find(x=>x.status==='rejected');if(bad)throw bad.reason;
+  S.lost=0;ok();fillForms();}catch(e){setStatus('bad','No answer');throw e;}finally{S.busy=false;draw();}}
+const ok=()=>setStatus('ok',S.demo?'Demo: simulated 8Port/SE':'Connected');
+function setR(s,d,r){S.routes[K(s,d)]=r;if(isOn(r))S.last[K(s,d)]=r;}
+async function change(list){ // [[s,d,route],...]
+ for(const[s,d]of list)cellEl(s,d)?.classList.add('wait');
+ await act(async()=>{const res=await Promise.allSettled(list.map(([s,d,r])=>S.unit.setRoute(s,d,r).then(v=>{setR(s,d,v);S.dirty=true;})));const bad=res.find(r=>r.status==='rejected');if(bad)throw bad.reason;});}
+// The unit clears channel message types when no channel is on, and the reverse. Turning one side on again needs the other.
+const pair=(n,byType)=>{const ch=n.slice(3).some(Boolean),ty=n[1]&0x7E;if(byType&&ty&&!ch)n.fill(15,3);if(!byType&&ch&&!ty)n[1]|=0x7E;};
+const revive=(s,d)=>S.last[K(s,d)]||FULL;
+
+/* ---------- matrix ---------- */
+const cellEl=(s,d)=>document.querySelector(`#matrix [data-k="${s},${d}"]`);
+function buildMatrix(){const t=$('matrix');t.replaceChildren();const order=[0,1,2,3,4,5,6,7,8];
+ const head=(k,i)=>h('th',{class:k==='s'?'r':'c',scope:k==='s'?'row':'col'},h('button',{class:'hd','data-h':k+i,onclick:()=>{S.sel={h:k,i};draw();}},h('span',{class:'num'},i?String(i):'\u2302'),h('span',{class:'nm'}),k==='s'&&i?h('span',{class:'act',id:'act'+i}):null));
+ t.append(h('thead',{},h('tr',{},h('td',{class:'axis'},h('i',{},'From input \u2193'),h('br'),h('u',{},'To output \u2192')),...order.map(d=>head('d',d)))));
+ t.append(h('tbody',{},...order.map(s=>h('tr',{},head('s',s),...order.map(d=>h('td',{},s||d?h('button',{class:'cell','data-k':K(s,d),onclick:()=>clickCell(s,d),onkeydown:e=>moveKey(e,s,d)}):h('span',{class:'none',title:'The computer can\u2019t be linked to itself'},'\u2013')))))));}
+function clickCell(s,d){if(S.busy)return;const was=S.sel.s===s&&S.sel.d===d,on=isOn(S.routes[K(s,d)]);S.sel={s,d};draw();if(!on)change([[s,d,revive(s,d)]]);else if(was)change([[s,d,EMPTY]]);}
+function moveKey(e,s,d){const m={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];if(!m)return;e.preventDefault();const c=cellEl(s+m[0],d+m[1]);if(c)c.focus();}
+function draw(){if(!$('matrix').rows.length)return;
+ for(const b of document.querySelectorAll('.hd')){const k=b.dataset.h[0],i=+b.dataset.h[1];b.querySelector('.nm').textContent=nameOf(k,i);b.classList.toggle('sel',S.sel.h===k&&S.sel.i===i);b.setAttribute('aria-label',`${title(k,i)}, ${k==='s'?'source':'destination'}. Rename or change all`);b.title=title(k,i);}
+ for(const c of document.querySelectorAll('#matrix .cell')){const[s,d]=c.dataset.k.split(',').map(Number),r=S.routes[c.dataset.k],on=isOn(r);
+  const sel=S.sel.s===s&&S.sel.d===d;c.className='cell'+(on?' on':'')+(on&&!isFull([0,...r.slice(1)])?' part':'')+(s===d?' self':'')+(sel?' sel':'');c.disabled=S.busy||!r;
+  c.replaceChildren(...(on&&r[0]?[h('b',{},'+'+r[0])]:[]));c.setAttribute('aria-pressed',on);c.setAttribute('aria-label',`${title('s',s)} to ${title('d',d)}: ${on?isFull(r)?'connected':'connected, filtered or shifted':'not connected'}`);c.title=`${title('s',s)} \u2192 ${title('d',d)}`;}
+ for(const b of document.querySelectorAll('.bank button')){b.setAttribute('aria-pressed',+b.dataset.p===S.num);b.disabled=S.busy;}
+ const fac=S.num>7;$('dirty').textContent=S.num==null?'':fac?`${progName(S.num)} is active. Factory programs can\u2019t be changed permanently; load a user program first.`:S.dirty?`${progName(S.num)} has changes that aren\u2019t stored yet.`:`${progName(S.num)} is active.`;
+ $('store').disabled=$('slot').disabled=S.busy||fac||S.num==null;$('revert').disabled=S.busy||!S.dirty;$('reload').disabled=!S.unit||S.busy;$('panic').disabled=!S.unit;
+ inspector();}
+function inspector(){const box=$('insp'),keep=document.activeElement?.dataset?.f;box.replaceChildren();
+ if(S.sel.h){const{h:k,i}=S.sel,row=k==='s',list=[];for(let j=0;j<9;j++)if(i||j)list.push(row?[i,j]:[j,i]);const others=list.filter(([s,d])=>s!==d);
+  const inp=h('input',{id:'nm',value:names[k+i]||'',maxLength:24,placeholder:row?'For example: Juno':'For example: Drum machine','data-f':'nm',onchange:e=>{const v=e.target.value.trim();if(v)names[k+i]=v;else delete names[k+i];try{localStorage.setItem('8portse-names',JSON.stringify(names));}catch{}draw();}});
+  box.append(h('h2',{},side(k,i)+(row?' as source':' as destination')),h('label',{htmlFor:'nm',class:'small dim'},'Name (kept in this browser)'),h('div',{class:'row',style:'margin:5px 0 16px'},inp),
+   h('div',{class:'row'},h('button',{disabled:S.busy,onclick:()=>change(others.filter(([s,d])=>!isOn(S.routes[K(s,d)])).map(([s,d])=>[s,d,revive(s,d)]))},row?'Connect to all others':'Connect from all others'),
+   h('button',{disabled:S.busy,onclick:()=>change(list.filter(([s,d])=>isOn(S.routes[K(s,d)])).map(([s,d])=>[s,d,EMPTY]))},'Disconnect all')));
+ }else{const{s,d}=S.sel,r=S.routes[K(s,d)];if(!r){box.append(h('p',{class:'dim'},'Choose a square in the matrix.'));return;}
+  const on=isOn(r),cur=on?r:revive(s,d),put=f=>{const n=[...cur];f(n);change([[s,d,n]]);},dis=!on||S.busy;
+  box.append(h('h2',{},`${title('s',s)} \u2192 ${title('d',d)}`),h('label',{class:'check'},h('input',{type:'checkbox',checked:on,disabled:S.busy,'data-f':'on',onchange:()=>change([[s,d,on?EMPTY:revive(s,d)]])}),'Connected'));
+  if(s===d)box.append(h('p',{class:'small dim',style:'margin:8px 0 0'},'This sends a port back to itself. If the instrument echoes MIDI, notes can loop forever.'));
+  box.append(h('h3',{},'Let through'),h('div',{class:'types'},...TYPES.map(([t,m,b])=>h('label',{class:'check'},h('input',{type:'checkbox',checked:!!(cur[1+m]>>b&1),disabled:dis,'data-f':'t'+m+b,onchange:()=>put(n=>{n[1+m]^=1<<b;pair(n,!m&&b);})}),t))));
+  box.append(h('h3',{},'MIDI channels'),h('div',{class:'chs'},...[...Array(16).keys()].map(c=>h('button',{'aria-pressed':!!chOn(cur,c),'aria-label':'Channel '+(c+1),disabled:dis,'data-f':'c'+c,onclick:()=>put(n=>{n[6-(c>>2)]^=1<<(c&3);pair(n,false);})},String(c+1)))),
+   h('div',{class:'row',style:'margin-top:7px'},h('button',{disabled:dis,'data-f':'ca',onclick:()=>put(n=>{n.fill(15,3);pair(n,false);})},'All'),h('button',{disabled:dis,'data-f':'cn',onclick:()=>put(n=>n.fill(0,3))},'None')));
+  box.append(h('h3',{},h('label',{htmlFor:'add'},'Shift channels')),h('select',{id:'add','data-f':'add',disabled:dis,onchange:e=>put(n=>{n[0]=+e.target.value;})},...[...Array(16).keys()].map(n=>h('option',{value:n,selected:n===cur[0]},n?`+${n} (channel 1 becomes ${n+1})`:'No change'))),
+   h('div',{class:'row',style:'margin-top:16px'},h('button',{disabled:dis||isFull(cur),'data-f':'rf',onclick:()=>change([[s,d,FULL]])},'Remove all filters')));}
+ if(keep)box.querySelector(`[data-f="${keep}"]`)?.focus();}
+
+/* ---------- programs ---------- */
+function buildPrograms(){const mk=(p,top,sub)=>h('button',{'data-p':p,'aria-label':progName(p),onclick:()=>load(p)},top,sub?h('small',{},sub):null);
+ $('user').replaceChildren(...[...Array(8).keys()].map(i=>mk(i,String(i+1))));$('factory').replaceChildren(...FACT.map((f,i)=>mk(i+8,String(i+1),f)));
+ const opt=n=>[...Array(n).keys()].map(i=>h('option',{value:i},progName(i)));$('slot').replaceChildren(...opt(8));$('numsel').replaceChildren(...opt(16));}
+async function load(p,force){if(S.dirty&&!force&&!await ask('Discard your changes?',`${progName(S.num)} has changes that aren\u2019t stored. Loading ${progName(p)} discards them.`,'Discard and load'))return;
+ await act(async()=>{S.busy=true;setStatus('busy','Loading the program\u2026');draw();try{await S.unit.ack(cmd.load(p),{timeout:12000});S.dirty=false;S.last={};await readAll();if(S.num<8)$('slot').value=S.num;}catch(e){setStatus('bad','No answer');throw e;}finally{S.busy=false;}});}
+async function store(){const p=+$('slot').value;if(!await ask(`Store in ${progName(p)}?`,`This replaces what is stored in ${progName(p)} in the 8Port/SE. It can\u2019t be undone.`,'Store'))return;
+ await act(async()=>{S.busy=true;setStatus('busy','Storing\u2026');draw();try{await S.unit.ack(cmd.store(p),{timeout:15000});S.num=await S.unit.num();S.dirty=false;ok();}catch(e){setStatus('bad','No answer');throw e;}finally{S.busy=false;}});}
+
+/* ---------- SMPTE and footswitch forms ---------- */
+const EV=[['','None'],[0x90,'Note on'],[0x80,'Note off'],[0xB0,'Controller'],[0xC0,'Program change'],[0xE0,'Pitch bend'],[0xD0,'Channel pressure'],[0xFA,'Start'],[0xFB,'Continue'],[0xFC,'Stop']];
+function evForm(id,t){$(id).replaceChildren(h('h3',{},t),h('div',{class:'f'},h('label',{htmlFor:id+'t'},'Message'),h('select',{id:id+'t',onchange:()=>evState(id)},...EV.map(([v,n])=>h('option',{value:v},n))),h('label',{htmlFor:id+'c'},'Channel'),h('select',{id:id+'c'},...[...Array(16).keys()].map(c=>h('option',{value:c},String(c+1)))),h('label',{htmlFor:id+'1',id:id+'l1'},'Number'),h('input',{id:id+'1',class:'n',type:'number',min:0,max:127,value:0}),h('label',{htmlFor:id+'2',id:id+'l2'},'Value'),h('input',{id:id+'2',class:'n',type:'number',min:0,max:127,value:0})));}
+function evState(id){const t=+$(id+'t').value;$(id+'c').disabled=!t||t>=0xF0;$(id+'1').disabled=!t||t>=0xF0;$(id+'2').disabled=!t||t>=0xF0||t===0xC0||t===0xD0;$(id+'l1').textContent=t===0x90||t===0x80?'Note':t===0xE0?'Fine':t===0xD0?'Pressure':t===0xC0?'Program (0-127)':'Number';$(id+'l2').textContent=t===0x90||t===0x80?'Velocity':t===0xE0?'Coarse':'Value';}
+function evSet(id,e){const t=e[0]>=0xF0?e[0]:e[0]&0xF0,sel=$(id+'t');sel.querySelector('[data-x]')?.remove();if(t&&!EV.some(x=>x[0]===t))sel.append(h('option',{value:t,'data-x':1},'Other: '+hex([e[0]])));sel.value=t||'';$(id+'c').value=e[0]<0xF0?e[0]&15:0;$(id+'1').value=e[1];$(id+'2').value=e[2];evState(id);}
+const num=(id,max,what)=>{const v=Number($(id).value);if($(id).value===''||!Number.isInteger(v)||v<0||v>max)throw Error(`${what} must be a whole number from 0 to ${max}.`);return v;};
+function evGet(id){const t=+$(id+'t').value;if(!t)return[0,0,0];if(t>=0xF0)return[t,0,0];return[t|+$(id+'c').value,num(id+'1',127,'The number'),t===0xC0||t===0xD0?0:num(id+'2',127,'The value')];}
+function destBoxes(id){$(id).replaceChildren(...[0,1,2,3,4,5,6,7,8].map(i=>h('label',{class:'check'},h('input',{type:'checkbox',id:id+i}),i?'OUT '+i:'Computer')));}
+const getDest=id=>({pc:+$(id+0).checked,outs:new Set([1,2,3,4,5,6,7,8].filter(i=>$(id+i).checked))}), putDest=(id,pc,outs)=>{$(id+0).checked=!!pc;for(let i=1;i<9;i++)$(id+i).checked=outs.has(i);};
+function fillForms(){const s=S.smpte;if(s){$('sfm').value=s.fm;$('stc').value=showTime(s.t);$('sinf').checked=s.fw===127;$('sfw').value=s.fw===127?10:s.fw;$('sfw').disabled=s.fw===127;$('slev').value=s.level;putDest('sdest',s.mtc,s.outs);}
+ if(S.foot){$('fa').value=S.foot.action;$('fh').value=S.foot.hold;evSet('fdown',S.foot.down);evSet('fup',S.foot.up);}if(S.dest)putDest('fdest',S.dest.pc,S.dest.outs);if(S.num<8)$('slot').value=S.num;}
+
+/* ---------- time code ---------- */
+const qf=[];let mtcT;function mtcShow(t,rate){$('mtc').textContent=showTime(t);$('mtcinfo').textContent=`MIDI Time Code, ${['24 fps','25 fps','29.97 drop frame','30 fps'][rate]}`;clearTimeout(mtcT);mtcT=setTimeout(()=>{$('mtcinfo').textContent='Time code has stopped.';},700);}
+function quarter(b){qf[b>>4]=b&15;if(b>>4===7&&[0,1,2,3,4,5,6,7].every(i=>qf[i]!=null)){mtcShow([qf[6]|(qf[7]&1)<<4,qf[4]|qf[5]<<4,qf[2]|qf[3]<<4,qf[0]|qf[1]<<4],qf[7]>>1&3);qf.length=0;}}
+function onSync(d){d=[...d];if(d[0]===0xF1)return quarter(d[1]);if(d[0]===0xF0&&d[1]===0x7F&&d[3]===1&&d[4]===1)mtcShow([d[5]&31,d[6],d[7],d[8]],d[5]>>5&3);if(d[0]===0xF0){S.unit?.receive(d);return;}if(d[0]<0xF8)log('in',d);}
+
+/* ---------- connecting ---------- */
+async function begin(send){S.unit=new Unit(send,log);S.routes={};S.last={};S.dirty=false;S.lost=0;$('start').hidden=true;$('app').hidden=false;draw();await act(readAll);}
+function startMsg(t){$('startmsg').hidden=!t;$('startmsg').textContent=t||'';}
+const find=(m,re)=>[...m.values()].find(p=>/8\s?port/i.test(p.name)&&re.test(p.name)&&p.state!=='disconnected');
+async function connect(){startMsg();if(!navigator.requestMIDIAccess)return startMsg('This browser has no Web MIDI. Open this page in Chrome or Edge.');
+ try{S.access=await navigator.requestMIDIAccess({sysex:true});}catch(e){return startMsg('The browser didn\u2019t allow MIDI. Allow MIDI devices and system exclusive for this page in the site settings, then connect again.');}
+ S.access.onstatechange=onPorts;const o=find(S.access.outputs,/control/i),i=find(S.access.inputs,/sync/i);if(o&&i)return usePorts(o,i);
+ const fill=(el,m)=>el.replaceChildren(...[...m.values()].map(p=>h('option',{value:p.id},p.name)));fill($('pout'),S.access.outputs);fill($('pin'),S.access.inputs);const any=S.access.outputs.size&&S.access.inputs.size;$('pick').hidden=!any;startMsg(any?'':'No MIDI devices found. Plug in the Arduino, then connect again.');}
+async function usePorts(o,i){for(const p of S.midi)p.onmidimessage=null;S.midi=[i];S.ports={o,i};S.demo=false;await o.open();i.onmidimessage=e=>onSync(e.data);await i.open();
+ for(let n=1;n<9;n++){const p=find(S.access.inputs,new RegExp(`\\bin ${n}\\b`,'i'));if(p){S.midi.push(p);p.onmidimessage=e=>{if(e.data[0]>=0xF8)return;const a=$('act'+n);a.classList.add('hit');clearTimeout(a.t);a.t=setTimeout(()=>a.classList.remove('hit'),120);};}}
+ await begin(m=>o.send(m));}
+function onPorts(){if(!S.ports||S.demo)return;const gone=S.ports.o.state==='disconnected';if(gone&&!S.gone){S.gone=true;setStatus('bad','The Arduino is unplugged');}else if(!gone&&S.gone){S.gone=false;setTimeout(()=>usePorts(S.ports.o,S.ports.i),3500);setStatus('busy','Reconnecting\u2026');}}
+setInterval(async()=>{ // notices a program change on the front panel or by footswitch, and a unit that went away
+ if(!S.unit||S.busy||S.gone||S.unit.depth||document.hidden||$('dlg').open)return;
+ try{const n=await S.unit.num(true);if(S.lost>1){S.lost=0;await act(readAll);}else{S.lost=0;if(n!==S.num&&!S.busy){S.dirty=false;S.last={};await act(readAll);}}}catch{if(++S.lost===2)setStatus('bad','No answer');}},3000);
+
+/* ---------- backup ---------- */
+const pack=()=>({format:'8portse-control',version:1,program:progName(S.num),routes:S.routes,smpte:{...S.smpte,outs:[...S.smpte.outs]},footswitchDestinations:{pc:S.dest.pc,outs:[...S.dest.outs]},names});
+const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b, outsOk=a=>Array.isArray(a)&&a.every(v=>int(v,1,8));
+function unpack(t){let j;try{j=JSON.parse(t);}catch{throw Error('That file isn\u2019t a backup from this app.');}
+ const bad=()=>{throw Error('That backup file is damaged or incomplete. Nothing was changed.');};if(j?.format!=='8portse-control'||j.version!==1)throw Error('That file isn\u2019t a backup from this app.');
+ const routes=[];for(let s=0;s<9;s++)for(let d=0;d<9;d++)if(s||d){const r=j.routes?.[K(s,d)];if(!Array.isArray(r)||r.length!==7||!int(r[0],0,15)||!int(r[1],0,127)||!int(r[2],0,127)||!r.slice(3).every(v=>int(v,0,15)))bad();routes.push([s,d,r]);}
+ const m=j.smpte,f=j.footswitchDestinations;if(!m||!FM.some(x=>x[0]===m.fm)||!Array.isArray(m.t)||m.t.length!==4||!m.t.every((v,i)=>int(v,0,[23,59,59,29][i]))||!int(m.fw,0,127)||!int(m.level,0,1)||!int(m.mtc,0,1)||!outsOk(m.outs)||!f||!int(f.pc,0,1)||!outsOk(f.outs))bad();
+ const nm={};for(const[k,v]of Object.entries(j.names||{}))if(/^[sd][0-8]$/.test(k)&&typeof v==='string')nm[k]=v.slice(0,24);
+ return{routes,smpte:{fm:m.fm,t:m.t,fw:m.fw,level:m.level,mtc:m.mtc,outs:new Set(m.outs)},dest:{pc:f.pc,outs:new Set(f.outs)},names:nm};}
+async function restore(b){await act(async()=>{S.busy=true;setStatus('busy','Loading the backup\u2026');draw();try{S.dirty=true;for(const[s,d,r]of b.routes)if(!same(r,S.routes[K(s,d)]))setR(s,d,await S.unit.setRoute(s,d,r));await S.unit.ack(cmd.smpte(b.smpte));await S.unit.ack(cmd.dest(b.dest));names=b.names;try{localStorage.setItem('8portse-names',JSON.stringify(names));}catch{}await readAll();}finally{S.busy=false;}});}
+
+/* ---------- wire up ---------- */
+const TABS=[['routing','Routing'],['smpte','SMPTE'],['foot','Footswitch'],['tools','Tools']];
+function tab(id,focus){for(const[t]of TABS){const on=t===id;$('t-'+t).hidden=!on;const b=$('b-'+t);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;if(on&&focus)b.focus();}}
+document.querySelector('[role=tablist]').append(...TABS.map(([t,n],i)=>h('button',{id:'b-'+t,role:'tab','aria-controls':'t-'+t,onclick:()=>tab(t),onkeydown:e=>{const k={ArrowRight:1,ArrowLeft:-1}[e.key];if(k)tab(TABS[(i+k+4)%4][0],true);}},n)));for(const[t]of TABS)$('t-'+t).setAttribute('aria-labelledby','b-'+t);tab('routing');
+for(const s of document.querySelectorAll('.fm'))s.append(...FM.map(([v,n])=>h('option',{value:v},n)));$('gfm').value=6;
+evForm('fdown','When pressed or triggered');evForm('fup','When released');destBoxes('sdest');destBoxes('fdest');buildPrograms();buildMatrix();
+const on=(id,f)=>$(id).addEventListener('click',f), submit=(id,f)=>$(id).addEventListener('submit',e=>{e.preventDefault();if(!S.busy)f();});
+on('connect',connect);on('use',()=>usePorts(S.access.outputs.get($('pout').value),S.access.inputs.get($('pin').value)));
+on('demo',()=>{S.demo=true;S.sim=new Sim(m=>onSync(m));begin(m=>S.sim.send(m));});
+on('reload',()=>act(readAll));on('store',store);on('revert',async()=>{if(await ask('Undo your changes?',`This loads ${progName(S.num)} again as it was last stored.`,'Undo changes'))load(S.num,true);});
+on('panic',()=>act(async()=>{if(S.demo)return;let n=0;for(let i=1;i<9;i++){const p=find(S.access.outputs,new RegExp(`\\bout ${i}\\b`,'i'));if(p){n++;for(let c=0;c<16;c++){p.send([0xB0|c,64,0]);p.send([0xB0|c,123,0]);}}}if(!n)throw Error('The bridge\u2019s OUT ports weren\u2019t found, so nothing was sent.');}));
+on('msync',()=>act(async()=>{await S.unit.tell(cmd.mode(0));$('modeinfo').textContent='Set to sync to incoming SMPTE.';}));on('mstripe',()=>act(async()=>{await S.unit.tell(cmd.mode(1));$('modeinfo').textContent='Ready to stripe. A leader tone is playing on SMPTE OUT until you start time code.';}));
+on('gstart',()=>act(async()=>{const fm=+$('gfm').value,t=parseTime($('gtc').value,fm);await S.unit.tell(cmd.mode(1));await S.unit.tell(cmd.start(fm,t));$('modeinfo').textContent='Time code is running on SMPTE OUT. Choose \u201cSync to incoming SMPTE\u201d when you have finished.';}));
+on('gstop',()=>act(async()=>{await S.unit.tell(cmd.stop());$('modeinfo').textContent='Time code stopped. A leader tone is playing.';}));on('gforce',()=>act(async()=>S.unit.tell(cmd.jump(parseTime($('gtc').value,+$('gfm').value)))));
+on('fpsset',()=>act(async()=>{const v=Number($('fps').value.replace(',','.')),fm=+$('gfm').value,base=fm===4||fm===0x16?29.97:FM.find(f=>f[0]===fm)[2];if(!(v>=base*.9&&v<=base*1.1))throw Error(`Choose a rate between ${(base*.9).toFixed(2)} and ${(base*1.1).toFixed(2)} for this format.`);await S.unit.tell(cmd.rate(v));}));
+$('sinf').addEventListener('change',e=>{$('sfw').disabled=e.target.checked;});
+submit('sform',()=>act(async()=>{const fm=+$('sfm').value,d=getDest('sdest');await S.unit.ack(cmd.smpte({fm,t:parseTime($('stc').value,fm),fw:$('sinf').checked?127:num('sfw',126,'Freewheel'),level:+$('slev').value,mtc:d.pc,outs:d.outs}));S.dirty=true;S.smpte=await S.unit.smpte();fillForms();}));
+on('ubset',()=>act(async()=>{const v=$('ub').value.trim();if(!/^[0-9a-f]{8}$/i.test(v))throw Error('User bits need exactly eight hex digits (0-9, A-F).');await S.unit.tell(cmd.userBits([...v].map(c=>parseInt(c,16)),+$('f59').checked,+$('f43').checked));}));
+on('ubget',()=>act(async()=>{let g;try{g=await S.unit.ask(cmd.getUserBits(),(b,d)=>d[1]===0x7F&&d[3]===1&&d[4]===2&&d.length===15?d.slice(5,14):null);}catch{throw Error('No user bits received. The 8Port/SE needs incoming SMPTE for this.');}$('ub').value=g.slice(0,8).map(v=>(v&15).toString(16).toUpperCase()).join('');$('f59').checked=!!(g[8]&2);$('f43').checked=!!(g[8]&1);}));
+submit('fform',()=>act(async()=>{const f={action:+$('fa').value,hold:num('fh',127,'Trigger hold-off'),down:evGet('fdown'),up:evGet('fup')};await S.unit.ack(cmd.foot(f),{timeout:8000});S.foot=await S.unit.foot();fillForms();}));
+submit('dform',()=>act(async()=>{await S.unit.ack(cmd.dest(getDest('fdest')));S.dirty=true;S.dest=await S.unit.dest();fillForms();}));
+for(const b of document.querySelectorAll('[data-test]'))b.addEventListener('click',()=>act(async()=>{const n=parseInt(b.dataset.test,16);$('testout').textContent='Testing\u2026';try{const[x,y]=await S.unit.test(n);$('testout').textContent=n===0x14?(x===7&&y===15?'Memory is good.':'The memory test failed.'):`${n===0x15?'ROM checksum':'ROM revision'}: ${hex([x<<4|y])}`;}catch(e){$('testout').textContent='';throw e;}}));
+on('numset',async()=>{const p=+$('numsel').value;if(await ask('Change the program number?',`The unit will show ${progName(p)} as current, but keep its present settings.`,'Change number'))act(async()=>{await S.unit.ack(cmd.setNum(p));S.num=await S.unit.num();S.dirty=true;});});
+on('clr',()=>{logs.length=0;$('log').textContent='';});
+submit('raw',()=>act(async()=>{const say=t=>{$('rawmsg').textContent=t;},t=$('rawin').value.trim().split(/[\s,]+/),m=t.map(x=>parseInt(x,16));
+ if(!t.every(x=>/^[0-9a-f]{1,2}$/i.test(x))||m.length<3||m[0]!==0xF0||m.at(-1)!==0xF7||m.slice(1,-1).some(v=>v>127))return say('Write a full message in hex, from F0 to F7.');
+ if(HDR.every((b,i)=>m[i]===b)&&(m[5]===0x68||m[5]===0x6F))return say(m[5]===0x68?'Not sent: command 68 changes the unit\u2019s printer port settings and could stop the bridge from working.':'Not sent: command 6F tells the unit to stop working with the computer.');
+ S.unit.q=S.unit.q.then(()=>{log('out',m);S.unit.sendRaw(m);}).catch(fail);await S.unit.q;say('Sent. Use \u201cRead again\u201d if it changed a setting.');}));
+on('exp',()=>act(async()=>{const a=h('a',{href:URL.createObjectURL(new Blob([JSON.stringify(pack(),null,1)],{type:'application/json'})),download:`8portse-${progName(S.num).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'')}.json`});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);}));
+on('imp',()=>$('file').click());$('file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let b;try{b=unpack(await f.text());}catch(x){return fail(x);}if(await ask('Load this backup?','It replaces the routing, SMPTE settings and footswitch destinations of the active program, and the port names in this browser.','Load backup'))restore(b);});
+window.addEventListener('beforeunload',e=>{if(S.dirty&&!S.demo)e.preventDefault();});
+if(location.search==='?demo')$('demo').click();
+</script>
+</body>
+</html>

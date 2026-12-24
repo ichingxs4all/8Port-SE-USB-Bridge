@@ -1,3 +1,4 @@
 .DS_Store
 # Music Quest's own document; not ours to publish. See 8portse/COMMANDS.md.
 SYSEX.TXT
+.claude/
