@@ -4,6 +4,8 @@ Use a Music Quest / Opcode **8Port/SE** MIDI interface on a modern computer. The
 parallel printer port. This project puts a small Arduino in between, which appears as a standard USB MIDI
 device with 8 inputs and 8 outputs. No driver to install.
 
+![A Music Quest 8Port/SE in a rack, with its green COMPUTER light on](images/8port-se-front.jpg)
+
 ```
 Computer --USB--> Arduino Leonardo --DB25 printer cable--> 8Port/SE --> 8x MIDI IN, 8x MIDI OUT
 ```
@@ -18,6 +20,18 @@ Working on a real 8Port/SE with an Arduino Leonardo and a Mac:
 
 Not measured yet: heavy traffic on several ports at once. Windows and Linux have not been tried; it is
 a class-compliant USB MIDI device, so they should not need a driver either.
+
+## Photos
+
+The Arduino Leonardo with a prototyping shield, wired to the DB25 connector. The printer cable goes to the 8Port/SE.
+
+![Arduino Leonardo wired to a DB25 connector with a printer cable plugged in](images/arduino-wiring.jpg)
+
+The bridge's ports as they appear in Max on a Mac:
+
+| Inputs | Outputs |
+|---|---|
+| <img src="images/midi-inputs.jpg" width="300" alt="Input list in Max: 8Port-SE Bridge In 1 to In 8, and Sync"> | <img src="images/midi-outputs.jpg" width="300" alt="Output list in Max: 8Port-SE Bridge Out 1 to Out 8, Control and Broadcast"> |
 
 ## What you need
 

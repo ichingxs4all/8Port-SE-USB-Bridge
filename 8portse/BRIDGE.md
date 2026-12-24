@@ -40,6 +40,10 @@ looked good. Heavy traffic on several ports at once has not been measured on the
 | ERROR | 15 | A3 |
 | Ground | 18 to 25, all joined | GND |
 
+![Arduino Leonardo with a prototyping shield, wired to a DB25 connector with the printer cable plugged in](../images/arduino-wiring.jpg)
+
+*A working build. Go by the table above, not the photo: all the wires are the same colour.*
+
 Leave DB25 pins 10 and 13 unconnected. For D0-D7 the DB25 and Arduino numbers are the same.
 
 Before connecting the 8Port/SE, check with a meter that no two neighbouring DB25 pins are shorted,
@@ -106,7 +110,16 @@ names the line it sees: `LOW   D3 (DB25 5)`. Any key stops it. Type `e` for a ra
 | In 1 to In 8 | MIDI IN 1-8 |
 | Sync | Command replies, MIDI Time Code, footswitch |
 
-The names come from the bridge; some software may show plain port numbers instead.
+The names come from the bridge; some software may show plain port numbers instead. In Max on a Mac they look
+like this:
+
+| Inputs | Outputs |
+|---|---|
+| <img src="../images/midi-inputs.jpg" width="300" alt="Input list in Max: 8Port-SE Bridge In 1 to In 8, and Sync"> | <img src="../images/midi-outputs.jpg" width="300" alt="Output list in Max: 8Port-SE Bridge Out 1 to Out 8, Control and Broadcast"> |
+
+IN 8 and OUT 8 are on the front of the 8Port/SE:
+
+![Front panel of the 8Port/SE](../images/8port-se-front.jpg)
 
 ## Good to know
 
