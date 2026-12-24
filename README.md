@@ -52,3 +52,7 @@ arduino-cli compile --upload -b arduino:avr:leonardo -p /dev/cu.usbmodemXXXX 8po
 An independent hobby project, not connected with Opcode or Music Quest. Their names are used only to say
 which hardware this works with. No original driver files are included. Check your wiring before you connect
 the unit; you use this at your own risk.
+
+## Licence
+
+[MIT](LICENSE)
