@@ -35,9 +35,11 @@ The bridge's ports as they appear in Max on a Mac:
 
 ## Control app
 
-[control/index.html](control/index.html) is a control panel for the 8Port/SE that runs in the browser. Download
-it, open it in Chrome or Edge, choose Connect, and allow MIDI with system exclusive messages. It needs no
-installation or internet connection. "Try the demo" works without any hardware.
+**[Open the control app](https://ichingxs4all.github.io/8Port-SE-USB-Bridge/control/)** or
+[try the demo](https://ichingxs4all.github.io/8Port-SE-USB-Bridge/control/?demo), which needs no hardware.
+
+It is a control panel for the 8Port/SE that runs in Chrome or Edge. Choose Connect, and allow MIDI with system
+exclusive messages. To use it without internet, download [control/index.html](control/index.html) and open that.
 
 - **Routing:** a matrix of all inputs and outputs. Each link can be filtered by message type and MIDI channel, and
   can shift channels. Ports can be given names.
