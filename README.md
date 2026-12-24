@@ -1,0 +1,54 @@
+# 8Port/SE USB Bridge
+
+Use a Music Quest / Opcode **8Port/SE** MIDI interface on a modern computer. The 8Port/SE was made for a PC's
+parallel printer port. This project puts a small Arduino in between, which appears as a standard USB MIDI
+device with 8 inputs and 8 outputs. No driver to install.
+
+```
+Computer --USB--> Arduino Leonardo --DB25 printer cable--> 8Port/SE --> 8x MIDI IN, 8x MIDI OUT
+```
+
+## Status
+
+Working on a real 8Port/SE with an Arduino Leonardo and a Mac:
+
+- RAM test passes, and 610 of 610 commands over USB MIDI got the correct reply.
+- OUT 8 to IN 8 with a cable: 17,925 bytes and 400 clocks correct at full MIDI speed, including an 8 KB sysex.
+- OUT 1-7 and the inputs were checked by hand with connected instruments.
+
+Not measured yet: heavy traffic on several ports at once. Windows and Linux have not been tried; it is
+a class-compliant USB MIDI device, so they should not need a driver either.
+
+## What you need
+
+- A **5 V, 16 MHz** ATmega32U4 board: Arduino Leonardo, Arduino Micro, or the 5 V Pro Micro. Only the Leonardo
+  has been tested. Do not use a 3.3 V board with this wiring.
+- A DB25 female connector, 15 signal wires and ground.
+- The 8Port/SE with its power supply and printer cable.
+
+## Start here
+
+Follow [BRIDGE.md](8portse/BRIDGE.md): wiring, uploading, first test and troubleshooting. The firmware has a
+built-in wiring self-test.
+
+```bash
+arduino-cli compile --upload -b arduino:avr:leonardo -p /dev/cu.usbmodemXXXX 8portse
+```
+
+## What is in here
+
+| File | Contents |
+|---|---|
+| [8portse.ino](8portse/8portse.ino) | Firmware: pins, USB, main loop |
+| [diag.ino](8portse/diag.ino), [raw.ino](8portse/raw.ino), [wires.ino](8portse/wires.ino) | Self-test, signal capture, live wire check |
+| [mq8pse.c](8portse/mq8pse.c) | Portable C code for the 8Port/SE's printer-port protocol |
+| [bridge.c](8portse/bridge.c), [usbdesc.h](8portse/usbdesc.h) | MIDI conversion and USB descriptors |
+| [test_bridge.c](8portse/test/test_bridge.c) | Tests that run on a computer, without hardware |
+| [PROTOCOL.md](8portse/PROTOCOL.md) | The printer-port protocol, worked out from the Windows driver |
+| [COMMANDS.md](8portse/COMMANDS.md) | The unit's sysex commands: routing, programs, diagnostics |
+
+## Disclaimer
+
+An independent hobby project, not connected with Opcode or Music Quest. Their names are used only to say
+which hardware this works with. No original driver files are included. Check your wiring before you connect
+the unit; you use this at your own risk.
